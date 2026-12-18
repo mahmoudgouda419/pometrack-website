@@ -300,7 +300,7 @@ const WT=[271.7,270,269,267.4,265.6,264.2,263.4,262.2];
 
 // ---------- presentation mode ----------
 (function(){
-  const steps=$$('.story .step'),secs=['#problem','#results','#bench','#label','#materials','#build','#science','#impact','#team','#refs'].map(s=>$(s));
+  const steps=$$('.story .step'),secs=['#problem','#results','#bench','#label','#materials','#build','#science','#impact','#team','#sign','#refs'].map(s=>$(s));
   const tops=()=>{const h=steps[0].offsetHeight,base=story.offsetTop;return [...steps.map((_,i)=>i?base+i*h:0),...secs.map(e=>e.getBoundingClientRect().top+scrollY-64)]};
   const cur=()=>{const t=tops(),y=scrollY+8;let i=0;t.forEach((v,k)=>{if(v<=y)i=k});return i};
   const go=dir=>{const t=tops(),y=scrollY;let i=dir>0?t.findIndex(v=>v>y+4):(()=>{let k=-1;t.forEach((v,j)=>{if(v<y-4)k=j});return k})();if(i<0)return;scrollTo({top:Math.max(0,t[i]),behavior:reduce?'auto':'smooth'})};
@@ -606,5 +606,229 @@ molView($('#mol-allicin'),MOLS.allicin,'#5AA9E6');
   const hot=(p,t,sub,dx,anc)=>`<g class="hot"><circle class="pulse" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="7"/><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="5.5" fill="#F06A80" stroke="#fff" stroke-width="2"/><text x="${(p[0]+dx).toFixed(1)}" y="${(p[1]-2).toFixed(1)}" text-anchor="${anc}">${t}</text><text class="sub" x="${(p[0]+dx).toFixed(1)}" y="${(p[1]+13).toFixed(1)}" text-anchor="${anc}">${sub}</text></g>`;
   s+=hot(BAD,'El-Badary','ASSIUT · THE FARMS',12,'start')+hot(OCT,'6th of October','THE LAB',-12,'end');
   host.innerHTML=s+'</svg>';
+})();
+
+// ---------- 10 evaluator sign-off ----------
+// Signatures are stored only in this browser (localStorage). Nothing is sent anywhere.
+(function(){
+  const form=$('#sgForm');if(!form)return;
+  const KEY='pt-signoffs',INK='#1B2A6B',RED='#A3122B',SITE='mahmoudgouda419.github.io/pometrack-website';
+  const nameI=$('#sgName'),roleI=$('#sgRole'),noteI=$('#sgNote'),msg=$('#sgMsg'),hint=$('#sgHint');
+  const sheet=$('#sheet'),pad=$('#pad'),cv=$('#sgPad'),ctx=cv.getContext('2d'),ph=$('#sgPh');
+  const out={name:$('#sgNameOut'),role:$('#sgRoleOut'),date:$('#sgDateOut'),note:$('#sgNoteOut'),id:$('#sgId'),cap:$('#sgCapName'),stamp:$('#sgStampDate')};
+  const signBtn=$('#sgSign'),dlBtn=$('#sgDl'),newBtn=$('#sgNew'),undoBtn=$('#sgUndo'),clrBtn=$('#sgClear'),modeBtns=$$('.sgmode button');
+  const list=$('#sgList'),items=$('#sgItems'),countEl=$('#sgCount'),allBtn=$('#sgAll');
+  let strokes=[],cur=null,mode='draw',locked=false,last=null;
+
+  const load=()=>{try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a.filter(r=>r&&typeof r.name==='string'&&/^data:image\/png;base64,/.test(r.sig||'')):[]}catch(e){return[]}};
+  const store=a=>{try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch(e){return false}};
+  const fmtDate=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  const fmtShort=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+  const fmtTime=d=>d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  const nextId=a=>'PT-10204-'+String(a.reduce((m,r)=>Math.max(m,parseInt(String(r.id).split('-').pop(),10)||0),0)+1).padStart(3,'0');
+  const say=(t,kind)=>{msg.textContent=t;msg.className='sgmsg'+(kind?' '+kind:'')};
+  const hasSig=()=>mode==='type'?!!nameI.value.trim():strokes.length>0;
+
+  // ---- drawing ----
+  // Points are stored as fractions of the pad's width (x and y), plus a width factor.
+  function ink(g,W,list){
+    const base=W/250;g.lineCap='round';g.lineJoin='round';g.strokeStyle=g.fillStyle=INK;
+    for(const s of list){
+      const p=s.map(q=>[q[0]*W,q[1]*W,q[2]]);
+      if(p.length<2){g.beginPath();g.arc(p[0][0],p[0][1],base*.9,0,7);g.fill();continue}
+      let m0=[p[0][0],p[0][1]];
+      for(let i=1;i<p.length;i++){
+        const a=p[i-1],b=p[i],m1=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+        g.lineWidth=base*(a[2]+b[2])/2;g.beginPath();g.moveTo(m0[0],m0[1]);g.quadraticCurveTo(a[0],a[1],m1[0],m1[1]);g.stroke();m0=m1;
+      }
+      const l=p[p.length-1];g.lineWidth=base*l[2];g.beginPath();g.moveTo(m0[0],m0[1]);g.lineTo(l[0],l[1]);g.stroke();
+    }
+  }
+  function typed(g,W,H,t){
+    if(!t)return;let fs=H*.6;const f=n=>`italic 400 ${n}px "Instrument Serif",Georgia,serif`;
+    g.font=f(fs);const w=g.measureText(t).width,mw=W*.84;if(w>mw){fs*=mw/w;g.font=f(fs)}
+    g.fillStyle=INK;g.textAlign='center';g.textBaseline='alphabetic';g.fillText(t,W/2,H*.7);
+  }
+  function paint(){
+    const W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);
+    if(mode==='type')typed(ctx,W,H,nameI.value.trim());else ink(ctx,W,strokes);
+    pad.classList.toggle('has',hasSig());
+    undoBtn.disabled=locked||mode!=='draw'||!strokes.length;clrBtn.disabled=locked||mode!=='draw'||!strokes.length;
+  }
+  function size(){const r=cv.getBoundingClientRect();if(!r.width)return;const d=Math.min(devicePixelRatio||1,2.5);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);paint()}
+  new ResizeObserver(size).observe(pad);
+  document.fonts&&document.fonts.load('italic 40px "Instrument Serif"').then(paint,()=>{});
+
+  const pos=(e,r)=>[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.width];
+  cv.addEventListener('pointerdown',e=>{
+    if(locked||mode!=='draw'||e.button>0)return;e.preventDefault();
+    try{cv.setPointerCapture(e.pointerId)}catch(_){}
+    const p=pos(e,cv.getBoundingClientRect());cur={pts:[[p[0],p[1],1.1]],t:e.timeStamp,w:1.1};strokes.push(cur.pts);
+    if(msg.classList.contains('err'))say('');paint();
+  });
+  cv.addEventListener('pointermove',e=>{
+    if(!cur)return;const r=cv.getBoundingClientRect(),evs=(e.getCoalescedEvents&&e.getCoalescedEvents())||[];
+    for(const ev of evs.length?evs:[e]){
+      const p=pos(ev,r),l=cur.pts[cur.pts.length-1],d=Math.hypot(p[0]-l[0],p[1]-l[1])*r.width;if(d<1.5)continue;
+      const dt=Math.max(1,ev.timeStamp-cur.t),w=ev.pointerType==='pen'&&ev.pressure>0?.45+ev.pressure*1.25:clamp(1.55-(d/dt)*.35,.5,1.55);
+      cur.w=cur.w*.6+w*.4;cur.pts.push([p[0],p[1],cur.w]);cur.t=ev.timeStamp;
+    }
+    paint();
+  });
+  const end=()=>{cur=null};
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  undoBtn.addEventListener('click',()=>{if(locked)return;strokes.pop();paint()});
+  clrBtn.addEventListener('click',()=>{if(locked)return;strokes=[];paint()});
+
+  function setMode(m){
+    mode=m;modeBtns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));pad.classList.toggle('typed',m==='type');
+    ph.textContent=m==='type'?'Write your name in the form':'Sign here · وقّع هنا';
+    hint.textContent=m==='type'?'Your name is used as a typed signature.':'Sign in the box on the sheet.';paint();
+  }
+  modeBtns.forEach(b=>b.addEventListener('click',()=>{if(!locked)setMode(b.dataset.m)}));
+
+  // ---- live sheet ----
+  function mirror(){
+    const n=nameI.value.trim(),r=roleI.value.trim(),c=noteI.value.trim();
+    out.name.textContent=n||'—';out.role.textContent=r||'—';out.cap.textContent=n;
+    out.note.textContent=c?'“'+c+'”':'';out.note.hidden=!c;
+    if(n)nameI.removeAttribute('aria-invalid');if(mode==='type')paint();
+  }
+  [nameI,roleI,noteI].forEach(i=>i.addEventListener('input',mirror));
+  const today=new Date();out.date.textContent=fmtDate(today);
+
+  // ---- export ----
+  function sigPNG(){
+    const W=1100,H=Math.round(W*cv.height/Math.max(1,cv.width)),c=document.createElement('canvas');c.width=W;c.height=H;
+    const g=c.getContext('2d');if(mode==='type')typed(g,W,H,nameI.value.trim());else ink(g,W,strokes);
+    const d=g.getImageData(0,0,W,H).data;let x0=W,y0=H,x1=-1,y1=-1;
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+    if(x1<0)return null;
+    const m=16,tw=x1-x0+1+2*m,th=y1-y0+1+2*m,t=document.createElement('canvas');t.width=tw;t.height=th;
+    t.getContext('2d').drawImage(c,x0-m,y0-m,tw,th,0,0,tw,th);return t.toDataURL('image/png');
+  }
+  const img=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+  let logoP=null;const logo=()=>logoP||(logoP=img('img/logo_dark.svg'));
+  const fontsReady=()=>document.fonts?Promise.all(['760 40px Archivo','400 40px Archivo','650 40px Archivo','italic 40px "Instrument Serif"','600 20px "JetBrains Mono"','500 20px "JetBrains Mono"'].map(f=>document.fonts.load(f))).catch(()=>{}):Promise.resolve();
+  function wrapText(g,text,x,y,maxW,lh,maxLines){
+    const words=String(text).split(/\s+/).filter(Boolean);let line='',n=0;
+    for(let i=0;i<words.length;i++){
+      const t=line?line+' '+words[i]:words[i];
+      if(g.measureText(t).width>maxW&&line){
+        if(n===maxLines-1){g.fillText(line+'…',x,y);return y+lh}
+        g.fillText(line,x,y);y+=lh;n++;line=words[i];
+      }else line=t;
+    }
+    if(line)g.fillText(line,x,y);return y+lh;
+  }
+  const fit=(g,t,maxW)=>{if(g.measureText(t).width<=maxW)return t;while(t.length>1&&g.measureText(t+'…').width>maxW)t=t.slice(0,-1);return t+'…'};
+  function spaced(g,v){if('letterSpacing' in g)g.letterSpacing=v}
+  function wide(g,on){if('fontStretch' in g)g.fontStretch=on?'semi-expanded':'normal'}
+  function stamp(g,cx,cy,R,date){
+    g.save();g.translate(cx,cy);g.rotate(-.28);g.globalAlpha=.86;g.strokeStyle=g.fillStyle=RED;
+    g.lineWidth=R*.055;g.beginPath();g.arc(0,0,R,0,7);g.stroke();
+    g.lineWidth=R*.022;g.beginPath();g.arc(0,0,R*.64,0,7);g.stroke();
+    const txt='SIGNED · POMETRACK · GROUP 10204 · ',st=Math.PI*2/txt.length;
+    spaced(g,'0px');g.font=`600 ${R*.15}px "JetBrains Mono",monospace`;g.textAlign='center';g.textBaseline='middle';
+    for(let i=0;i<txt.length;i++){g.save();g.rotate(i*st);g.translate(0,-R*.82);g.fillText(txt[i],0,0);g.restore()}
+    g.lineWidth=R*.085;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(-R*.26,-R*.04);g.lineTo(-R*.07,R*.15);g.lineTo(R*.29,-R*.21);g.stroke();
+    g.font=`600 ${R*.1}px "JetBrains Mono",monospace`;g.fillText(date,0,R*.38);g.restore();
+  }
+  function frame(g,W,H){
+    g.fillStyle='#FFFDF9';g.fillRect(0,0,W,H);
+    const gr=g.createLinearGradient(0,0,W,0);gr.addColorStop(0,'#A3122B');gr.addColorStop(1,'#F06A80');g.fillStyle=gr;g.fillRect(0,0,W,14);
+    g.strokeStyle='rgba(92,10,20,.16)';g.lineWidth=2;g.strokeRect(44,58,W-88,H-102);
+  }
+  async function sheetCanvas(r){
+    await fontsReady();const L=await logo(),S=await img(r.sig),d=new Date(r.ts);
+    const W=1240,H=1754,X=110,R=W-110,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+    frame(g,W,H);
+    if(L)g.drawImage(L,X,118,300,300*64.653/439.672);
+    g.textBaseline='alphabetic';g.textAlign='right';g.fillStyle='#A3122B';g.font='600 22px "JetBrains Mono",monospace';spaced(g,'2px');g.fillText('NO. '+r.id,R,150);
+    g.textAlign='left';g.fillStyle='#A3122B';g.font='500 22px "JetBrains Mono",monospace';spaced(g,'4px');g.fillText('CAPSTONE EVALUATION · GROUP 10204',X,290);
+    spaced(g,'-3px');wide(g,1);g.fillStyle='#1E0A0E';g.font='760 92px Archivo,sans-serif';g.fillText('Evaluation',X,390);
+    const tw=g.measureText('Evaluation ').width;wide(g,0);spaced(g,'0px');g.fillStyle='#A3122B';g.font='italic 400 104px "Instrument Serif",serif';g.fillText('sign-off',X+tw,390);
+    g.fillStyle='#5E5357';g.font='400 29px Archivo,sans-serif';
+    let y=wrapText(g,'PomeTrack: a smart box that keeps Manfalouty pomegranates fresh and shows how fresh they are through a red-cabbage colour label. STEM High School for Boys, 6th of October.',X,462,R-X,44,3);
+    y+=24;g.fillStyle='#EADFDB';g.fillRect(X,y,R-X,2);y+=70;
+    const field=(lab,val,x,yy,w)=>{g.fillStyle='#8A7A7E';g.font='500 19px "JetBrains Mono",monospace';spaced(g,'3px');g.fillText(lab,x,yy);spaced(g,'0px');g.fillStyle='#1E0A0E';g.font='650 36px Archivo,sans-serif';g.fillText(fit(g,val||'—',w),x,yy+52)};
+    field('EVALUATOR',r.name,X,y,R-X);y+=128;
+    field('ROLE',r.role,X,y,(R-X)*.58);field('DATE',fmtShort(d)+', '+fmtTime(d),X+(R-X)*.6,y,(R-X)*.4);y+=128;
+    if(r.note){g.fillStyle='#8A7A7E';g.font='500 19px "JetBrains Mono",monospace';spaced(g,'3px');g.fillText('COMMENT',X,y);spaced(g,'0px');
+      g.fillStyle='#3A2A2E';g.font='italic 400 38px "Instrument Serif",serif';y=wrapText(g,'“'+r.note+'”',X,y+52,R-X,50,5)}
+    y+=10;g.fillStyle='#EADFDB';g.fillRect(X,y,R-X,2);
+    const bx=X,bw=700,by=Math.max(y+60,1100),bh=270,base=by+bh;
+    if(S){const k=Math.min(bw/S.width,(bh-20)/S.height,1.6),iw=S.width*k,ih=S.height*k;g.drawImage(S,bx+(bw-iw)/2,base-ih-6,iw,ih)}
+    g.fillStyle='rgba(92,10,20,.4)';g.fillRect(bx,base+8,bw,2);
+    g.fillStyle='#8A7A7E';g.font='500 19px "JetBrains Mono",monospace';spaced(g,'3px');g.fillText('SIGNATURE OF THE EVALUATOR',bx,base+50);spaced(g,'0px');
+    g.fillStyle='#1E0A0E';g.font='650 28px Archivo,sans-serif';g.fillText(fit(g,r.name,bw),bx,base+92);
+    stamp(g,R-128,base-60,128,d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}).toUpperCase());
+    g.fillStyle='#EADFDB';g.fillRect(X,H-170,R-X,2);
+    g.fillStyle='#8A7A7E';g.font='500 19px "JetBrains Mono",monospace';spaced(g,'1px');g.textAlign='left';g.fillText(SITE,X,H-120);
+    g.textAlign='right';g.fillText('Signed on this device',R,H-120);spaced(g,'0px');
+    return c;
+  }
+  async function allCanvas(recs){
+    await fontsReady();const L=await logo(),sigs=await Promise.all(recs.map(r=>img(r.sig)));
+    const W=1240,X=100,R=W-100,row=176,top=430,H=top+recs.length*row+190,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+    frame(g,W,H);if(L)g.drawImage(L,X,118,260,260*64.653/439.672);
+    g.textBaseline='alphabetic';g.textAlign='left';g.fillStyle='#A3122B';g.font='500 22px "JetBrains Mono",monospace';spaced(g,'4px');g.fillText('CAPSTONE EVALUATION · GROUP 10204',X,262);
+    spaced(g,'-3px');wide(g,1);g.fillStyle='#1E0A0E';g.font='760 74px Archivo,sans-serif';g.fillText('Evaluator',X,346);const tw=g.measureText('Evaluator ').width;
+    wide(g,0);spaced(g,'0px');g.fillStyle='#A3122B';g.font='italic 400 84px "Instrument Serif",serif';g.fillText('signatures',X+tw,346);
+    g.fillStyle='#8A7A7E';g.font='500 19px "JetBrains Mono",monospace';spaced(g,'3px');g.textAlign='right';g.fillText(recs.length+(recs.length===1?' SIGNATURE':' SIGNATURES'),R,346);g.textAlign='left';
+    recs.forEach((r,i)=>{
+      const y=top+i*row,d=new Date(r.ts);g.fillStyle='#EADFDB';g.fillRect(X,y,R-X,2);
+      g.fillStyle='#A3122B';g.font='600 20px "JetBrains Mono",monospace';spaced(g,'1px');g.fillText(String(i+1).padStart(2,'0'),X,y+62);spaced(g,'0px');
+      g.fillStyle='#1E0A0E';g.font='650 32px Archivo,sans-serif';g.fillText(fit(g,r.name,430),X+70,y+62);
+      g.fillStyle='#5E5357';g.font='400 22px Archivo,sans-serif';g.fillText(fit(g,r.role||'—',430),X+70,y+100);
+      g.fillStyle='#8A7A7E';g.font='500 18px "JetBrains Mono",monospace';g.fillText(fit(g,r.id+' · '+fmtShort(d)+', '+fmtTime(d),430),X+70,y+136);
+      const S=sigs[i];if(S){const bw=440,bh=136,k=Math.min(bw/S.width,bh/S.height,1.2),iw=S.width*k,ih=S.height*k;g.drawImage(S,R-bw+(bw-iw)/2,y+20+(bh-ih)/2,iw,ih)}
+    });
+    g.fillStyle='#EADFDB';g.fillRect(X,top+recs.length*row,R-X,2);
+    g.fillStyle='#8A7A7E';g.font='500 19px "JetBrains Mono",monospace';spaced(g,'1px');g.fillText(SITE,X,H-96);spaced(g,'0px');
+    return c;
+  }
+  const save=(c,name)=>new Promise(res=>c.toBlob(b=>{if(!b)return res(false);const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);res(true)},'image/png'));
+  async function dlOne(r){say('Preparing the image…');await save(await sheetCanvas(r),`PomeTrack-sign-off-${r.id}.png`);say(`Downloaded ${r.id}.`,'ok')}
+
+  // ---- sign ----
+  form.addEventListener('submit',e=>{
+    e.preventDefault();if(locked)return;
+    const name=nameI.value.trim();
+    if(!name){nameI.setAttribute('aria-invalid','true');say('Please write your full name first.','err');nameI.focus();return}
+    if(!hasSig()){say('Please sign in the box on the sheet first.','err');pad.scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'});return}
+    const sig=sigPNG();if(!sig){say('Please sign in the box on the sheet first.','err');return}
+    const all=load(),now=new Date(),r={id:nextId(all),name,role:roleI.value.trim(),note:noteI.value.trim(),ts:now.toISOString(),sig};
+    all.push(r);const ok=store(all);last=r;locked=true;
+    sheet.classList.add('signed');out.id.textContent=r.id;out.date.textContent=fmtShort(now)+', '+fmtTime(now);
+    out.stamp.textContent=now.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}).toUpperCase();
+    [nameI,roleI,noteI,...modeBtns].forEach(i=>i.disabled=true);paint();
+    signBtn.hidden=true;dlBtn.hidden=false;newBtn.hidden=false;
+    say(ok?`Signed. Saved on this device as ${r.id}.`:'Signed, but this browser would not keep it. Download the sheet now to keep a copy.',ok?'ok':'err');
+    render();dlBtn.focus({preventScroll:true});
+  });
+  dlBtn.addEventListener('click',()=>{if(last)dlOne(last)});
+  newBtn.addEventListener('click',()=>{
+    locked=false;last=null;strokes=[];form.reset();[nameI,roleI,noteI,...modeBtns].forEach(i=>i.disabled=false);
+    sheet.classList.remove('signed');out.id.textContent='Draft';out.date.textContent=fmtDate(new Date());
+    signBtn.hidden=false;dlBtn.hidden=true;newBtn.hidden=true;setMode('draw');mirror();say('');nameI.focus();
+  });
+
+  // ---- signatures kept on this device ----
+  const ic={dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>',
+    del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>'};
+  function render(){
+    const all=load();list.hidden=!all.length;countEl.textContent=all.length?'('+all.length+')':'';
+    items.innerHTML=all.slice().reverse().map(r=>{const d=new Date(r.ts);return `<li data-id="${esc(r.id)}"><div class="sig"><img src="${esc(r.sig)}" alt="Signature of ${esc(r.name)}"></div><div><b dir="auto">${esc(r.name)}</b><span class="meta" dir="auto">${esc(r.role||'Evaluator')}</span><span class="meta">${esc(r.id)} · ${esc(isNaN(d)?'':fmtShort(d)+', '+fmtTime(d))}</span></div><div class="acts"><button type="button" class="dl" aria-label="Download the sheet signed by ${esc(r.name)}">${ic.dl}</button><button type="button" class="del" aria-label="Delete the signature of ${esc(r.name)}">${ic.del}</button></div></li>`}).join('');
+  }
+  items.addEventListener('click',async e=>{
+    const b=e.target.closest('button');if(!b)return;const id=b.closest('li').dataset.id,all=load(),r=all.find(x=>x.id===id);if(!r)return;
+    if(b.classList.contains('dl'))return dlOne(r);
+    if(!confirm(`Delete the signature of ${r.name} (${r.id}) from this device? This cannot be undone.`))return;
+    store(all.filter(x=>x.id!==id));render();say(`Deleted ${r.id}.`);
+  });
+  allBtn.addEventListener('click',async()=>{const all=load();if(!all.length)return;say('Preparing the image…');await save(await allCanvas(all),`PomeTrack-sign-offs-${all.length}.png`);say(`Downloaded ${all.length} signature${all.length===1?'':'s'} on one sheet.`,'ok')});
+  addEventListener('storage',e=>{if(e.key===KEY)render()});
+  render();mirror();
 })();
 }

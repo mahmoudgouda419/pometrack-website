@@ -39,7 +39,7 @@
 <nav class="nav" id="nav" aria-label="Main">
 <div class="wrap">
 <a class="brand" href="#top" aria-label="PomeTrack, back to the top"><img class="logo w" src="img/logo_white.svg" alt="PomeTrack" width="176" height="26"><img class="logo d" src="img/logo_dark.svg" alt="PomeTrack" width="176" height="26"></a>
-<div class="links"><a href="#problem">Problem</a><a href="#results">Results</a><a href="#label">Label lab</a><a href="#materials">Materials</a><a href="#science">Science</a><a href="#impact">Impact</a><a href="#team">Team</a></div>
+<div class="links"><a href="#problem">Problem</a><a href="#results">Results</a><a href="#label">Label lab</a><a href="#materials">Materials</a><a href="#science">Science</a><a href="#impact">Impact</a><a href="#team">Team</a><a href="#sign">Sign off</a></div>
 <button class="icon-btn" id="theme" type="button" aria-label="Switch colour theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="themeicon" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
 <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu"><span>Menu</span><i aria-hidden="true"></i></button>
 </div>
@@ -58,7 +58,8 @@
 <li><a href="#science"><span class="n">07</span><span class="t">The <em>science</em></span><span class="d">Equations, vents, molecules</span></a></li>
 <li><a href="#impact"><span class="n">08</span><span class="t">Impact</span><span class="d">From the lab to El-Badary</span></a></li>
 <li><a href="#team"><span class="n">09</span><span class="t">Team</span><span class="d">Group 10204</span></a></li>
-<li><a href="#refs"><span class="n">10</span><span class="t">References</span><span class="d">17 sources</span></a></li>
+<li><a href="#sign"><span class="n">10</span><span class="t">Sign <em>off</em></span><span class="d">For evaluators</span></a></li>
+<li><a href="#refs"><span class="n">11</span><span class="t">References</span><span class="d">17 sources</span></a></li>
 </ol>
 <aside>
 <img class="qr" src="img/qr.svg" alt="QR code that opens this website" width="180" height="180">
@@ -551,13 +552,65 @@
 </div>
 </div>
 </section>
+<section class="sec paper" id="sign">
+<div class="wrap">
+<header class="sh" data-reveal>
+<p class="idx"><span>10</span>Evaluator sign-off</p>
+<h2>Seen the box? <em>Sign it off.</em></h2>
+<p class="lede">For capstone evaluators. Write your name, sign the sheet with a finger, a pen or the mouse, then press <b>Sign the sheet</b>. You can download the signed sheet, and a copy stays on this device for Group 10204.</p>
+</header>
+<div class="sg">
+<form class="sgform" id="sgForm" novalidate data-reveal>
+<label class="fld" for="sgName">Full name<input id="sgName" name="name" type="text" autocomplete="name" maxlength="80" dir="auto" placeholder="Your full name" required></label>
+<label class="fld" for="sgRole"><span>Role <small>(optional)</small></span><input id="sgRole" name="role" type="text" maxlength="80" dir="auto" placeholder="For example: capstone evaluator"></label>
+<label class="fld" for="sgNote"><span>Comment <small>(optional)</small></span><textarea id="sgNote" name="note" maxlength="400" rows="3" dir="auto" placeholder="A note for the team"></textarea></label>
+<div class="fld"><span id="sgModeL">Signature</span>
+<div class="sgmode" role="group" aria-labelledby="sgModeL">
+<button type="button" data-m="draw" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21c3-1 5-4 7-4s1 3 3 3 3-3 5-3M14.5 4.5l5 5L9 20H4v-5z"/></svg>Draw</button>
+<button type="button" data-m="type" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V5h16v2M12 5v14M9 19h6"/></svg>Type</button>
+</div>
+<small class="sghint" id="sgHint">Sign in the box on the sheet.</small>
+</div>
+<p class="sgprivacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Signatures are kept only in this browser, on this device. Nothing is uploaded or sent anywhere.</span></p>
+</form>
+<div class="sgright" data-reveal>
+<article class="sheet" id="sheet" aria-label="Evaluation sign-off sheet">
+<i class="frame" aria-hidden="true"></i>
+<div class="sh-top"><img src="img/logo_dark.svg" alt="PomeTrack" width="164" height="24"><span class="sh-id" id="sgId">Draft</span></div>
+<p class="sh-kick">Capstone evaluation · Group 10204</p>
+<h3 class="sh-title">Evaluation <em>sign-off</em></h3>
+<p class="sh-proj">PomeTrack: a smart box that keeps Manfalouty pomegranates fresh and shows how fresh they are through a red-cabbage colour label. STEM High School for Boys, 6th of October.</p>
+<dl class="sh-f"><div><dt>Evaluator</dt><dd id="sgNameOut" dir="auto">—</dd></div><div><dt>Role</dt><dd id="sgRoleOut" dir="auto">—</dd></div><div><dt>Date</dt><dd id="sgDateOut">—</dd></div></dl>
+<p class="sh-note" id="sgNoteOut" dir="auto" hidden></p>
+<div class="pad" id="pad">
+<canvas id="sgPad" role="img" aria-label="Signature box. Draw your signature here with a finger, a pen or the mouse, or choose Type in the form."></canvas>
+<span class="ph" id="sgPh">Sign here · وقّع هنا</span><i class="base" aria-hidden="true"></i>
+<div class="stamp" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><path id="sgRing" d="M60 60m-45 0a45 45 0 1 1 90 0a45 45 0 1 1-90 0"/></defs><circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="60" cy="60" r="36" fill="none" stroke="currentColor" stroke-width="1.2"/><text><textPath href="#sgRing" textLength="278">SIGNED · POMETRACK · GROUP 10204 ·</textPath></text><path d="M45 60l10 10 20-21" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text class="sd" x="60" y="86" text-anchor="middle" id="sgStampDate"></text></svg></div>
+<div class="padtools"><button type="button" id="sgUndo" aria-label="Undo the last stroke" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button type="button" id="sgClear" aria-label="Clear the signature" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button></div>
+</div>
+<p class="sh-cap"><span>Signature of the evaluator</span><span id="sgCapName" dir="auto"></span></p>
+</article>
+<div class="btns sgacts">
+<button class="btn red" type="submit" form="sgForm" id="sgSign"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4.5l5 5L9 20H4v-5z"/></svg>Sign the sheet</button>
+<button class="btn red" type="button" id="sgDl" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>Download signed sheet</button>
+<button class="btn ghost" type="button" id="sgNew" hidden>Sign another</button>
+</div>
+<p class="sgmsg" id="sgMsg" role="status" aria-live="polite"></p>
+</div>
+</div>
+<div class="sglist" id="sgList" hidden>
+<div class="sglh"><h3>Signed on this device <span id="sgCount"></span></h3><button class="btn ghost" type="button" id="sgAll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>Download all on one sheet</button></div>
+<ul class="sgitems" id="sgItems"></ul>
+</div>
+</div>
+</section>
 </main>
 
 <!-- footer -->
 <footer id="refs">
 <div class="wrap">
 <div class="fcta">
-<div><h2>Fresh fruit, <em>honest</em> labels.</h2><div class="btns"><a class="btn solid" href="files/PomeTrack-portfolio-group-10204.pdf" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>Read the full portfolio (PDF)</a><a class="btn line" href="#top">Back to the top</a></div></div>
+<div><h2>Fresh fruit, <em>honest</em> labels.</h2><div class="btns"><a class="btn solid" href="files/PomeTrack-portfolio-group-10204.pdf" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>Read the full portfolio (PDF)</a><a class="btn line" href="#sign">Sign as an evaluator</a></div></div>
 <div class="fqr"><img src="img/qr.svg" alt="QR code that opens this website" width="170" height="170" loading="lazy"><span>Scan to open on your phone</span></div>
 </div>
 <div class="top"><img src="img/logo_white.svg" alt="PomeTrack" width="218" height="32"><span>Group 10204 · STEM High School for Boys, 6th of October · 2026–2027</span></div>

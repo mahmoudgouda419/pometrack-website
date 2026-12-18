@@ -21,7 +21,8 @@ Live site: https://mahmoudgouda419.github.io/pometrack-website/
 | 07 | The science | The equations, a vent-size calculator, and 3D molecules of carvacrol and allicin that you can drag to rotate. |
 | 08 | Impact | A map from the school lab to the farms in El-Badary, the costs and the next-generation upgrades. |
 | 09 | Team | The team and the acknowledgments. |
-| 10 | References | All 17 sources, a QR code for phones and the full portfolio as a PDF. |
+| 10 | Sign-off | Evaluators write their name, sign with a finger, pen or mouse (or type their name), and get a signed sheet with a stamp that they can download. |
+| 11 | References | All 17 sources, a QR code for phones and the full portfolio as a PDF. |
 
 It also has:
 
@@ -29,6 +30,10 @@ It also has:
 - **A full-screen menu** with a QR code.
 - **Presentation mode:** use the arrow buttons in the bottom-right corner, or the right and left arrow keys, to step through the page like slides. Press F for full screen.
 - **A phone layout,** and **reduced motion** for anyone who has it turned on in their system settings.
+
+## Evaluator signatures
+
+The sign-off section has no server: each signature is saved only in the browser on the device where it was made (in `localStorage`), and nothing is uploaded or sent anywhere. To collect signatures at an exhibition, have evaluators sign on the team's own laptop or tablet. The list under the sheet shows every signature saved on that device, and **Download all on one sheet** saves them together as one image. Clearing the browser's site data deletes them, so download them first.
 
 ## Files
 
